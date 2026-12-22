@@ -4,41 +4,35 @@ A personal chess trainer for iPhone and MacBook. You start with a placement test
 
 Everything runs on your device. There's no account, no server and no tracking, and it works offline after the first load.
 
-## Try it on this computer
+**Open it:** https://t00pher.github.io/eighth-rank/ (on an iPhone, add it to the Home Screen before you start, as below)
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+## Put it on your iPhone and Mac
 
-```
-npm install
-npm run build
-npm run preview
-```
+On the iPhone, **before you start the placement test**:
 
-Open the address it prints. In Safari on the Mac, choose **File → Add to Dock** before you start, so your progress is kept with the app. Leave `npm run preview` running the first time you open it from the Dock. After that the app has its own copy of everything.
-
-## Put it on your iPhone
-
-The iPhone needs a web address that starts with `https://`, so the app has to be on a web host first. Any host for plain files works, from any folder. The build is the `dist` folder.
-
-**With GitHub Pages** (free for a public repository, and then the code and the address are public too):
-
-1. Push this project to a GitHub repository.
-2. In the repository, open **Settings → Pages** and set the source to **GitHub Actions**.
-3. Open **Actions → Publish** and press **Run workflow**. When it's done, it shows the address.
-
-Then, on the iPhone, **before you start the placement test**:
-
-1. Open the address in Safari.
+1. Open https://t00pher.github.io/eighth-rank/ in Safari.
 2. Tap **Share**. If you don't see it, tap **•••** first.
 3. Scroll down and tap **Add to Home Screen**. If it isn't listed, tap **Edit Actions** at the bottom and add it.
 4. Keep **Open as Web App** on and tap **Add**.
 5. Open Eighth Rank from your Home Screen and start there.
 
+On the Mac, open the same address in Safari and choose **File → Add to Dock**. Phone and Mac keep separate progress.
+
 Why before the test: Safari can delete what a website has saved after 7 days without a visit. Home Screen apps are exempt, and the two don't share data.
 
-Your progress stays on the device, whatever the host. **Settings → Export** saves it as a file, and **Import** brings it back or moves it to another device.
+Your progress stays on the device. **Settings → Export** saves it as a file, and **Import** brings it back or moves it to another device.
+
+## Publish a change
+
+Push to `main`, then open **Actions → Publish** and press **Run workflow**. It tests, builds and publishes the app, then opens the published app in a browser and uses it. Open copies of the app offer the update with an Update button, and progress stays.
+
+Keep the address. Saved progress belongs to it, so renaming the repository or the account means exporting first and importing at the new address.
+
+To put your own copy online, push it to a public GitHub repository and set **Settings → Pages → Source** to **GitHub Actions** first. Any other host for plain files works too, from any folder. The build is the `dist` folder.
 
 ## Work on it
+
+You need [Node.js](https://nodejs.org) 22 or newer. Run `npm install` once, then `npm run build` and `npm run preview` to try the finished app on this computer.
 
 | Command | What it does |
 | --- | --- |

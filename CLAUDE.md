@@ -25,6 +25,7 @@ Every number that tunes the trainer is in `src/config.ts`.
 | `npm run dev`, `npm run build`, `npm run preview` | the app |
 | `npm test` | unit tests |
 | `npm run test:e2e` | browser tests on the built app: the gate, saving, offline, fit at 402 × 874 and 1440 × 900 |
+| `LIVE_URL=<address> npm run test:live` | uses the app where it's published. The Publish workflow runs it after every publish |
 | `npm run check:content [-- p2] [--cached]` | the content checker. Finish with a run without `--cached` |
 | `npm run fens`, `replies`, `coach -- <id>` | fill in positions, work out wrong moves, read what the coach says |
 | `npm run find`, `pool`, `source`, `lab` | find and look into positions for a lesson |
@@ -60,6 +61,8 @@ Browser tests need a browser once: `npx playwright install chromium`.
 
 - Phase 1: the app shell, board, saving, the gate, the checker, the importer and Pawn lesson 2.
 - Phase 2: all seven Pawn lessons, the placement test, column, exam, tabs, reviews, streak, install and offline use, the puzzles and drills from the Lichess file, `/next-lessons`, and Otto, fitted to real Lichess games.
+
+The app is online at https://t00pher.github.io/eighth-rank/ through GitHub Pages. A push to `main` changes nothing there until someone runs the Publish workflow. The learner's progress belongs to that address, so never rename the repository or move the app without an export first.
 
 A private preview to look around in is a Claude artifact called "Eighth Rank": the files in `dist` without `sw.js`, `workbox-*.js` and the manifest, with a `claude:search` description after the title. Update it when a change is worth seeing there. The learner's real progress lives in the installed app, never in the preview.
 

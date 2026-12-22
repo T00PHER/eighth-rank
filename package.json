@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:live": "playwright test --config playwright.live.config.ts",
     "check:content": "tsx scripts/check-content.ts",
     "fens": "tsx scripts/fens.ts",
     "replies": "tsx scripts/replies.ts",

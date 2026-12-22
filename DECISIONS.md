@@ -88,4 +88,4 @@ Choices made without asking, each with the reason. Where one differs from `SPEC.
 - **License: GPL-3.0-or-later.** Stockfish is GPL-3.0, so the app can go public without a change.
 - **Every license travels with the app.** Most of them ask for that as soon as others can open it. Settings shows them, also offline.
 - **Your chess.com ratings and number of games are left out of the public code.** Its history starts fresh, because older versions of the brief had them.
-- **Publishing to GitHub Pages is a button you press, never automatic.** It makes the app public, so nothing here does it by itself.
+- **Public on GitHub Pages since 22 December 2026, because you asked for it.** Publishing stays a button, never automatic, so a half-finished change can't reach your phone.
