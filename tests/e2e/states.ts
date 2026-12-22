@@ -11,7 +11,7 @@ import { Chess, toUci } from '../../src/lib/chess'
 import { addDays, dayOf } from '../../src/lib/dates'
 import { answerExam, continueExam, finishExam, startExam } from '../../src/lib/exam'
 import { raiseRank } from '../../src/lib/path'
-import { answerPuzzle, estimateNow, settle, startPlacement } from '../../src/lib/placement'
+import { answerCheck, answerPuzzle, drawCheck, estimateNow, settle, startPlacement } from '../../src/lib/placement'
 import {
   type Answer,
   freshLesson,
@@ -159,7 +159,7 @@ export async function inPlacement(n: number, strength = 760, s = brandNew()) {
     const item = await pick()
     answerPuzzle(s, item, rng() < chance(strength, item.rating), now())
   }
-  if (n < pl.plan.length) pl.current = { item: await pick(), played: [], missed: false }
+  if (n < pl.plan.length) pl.current = { item: await pick(), run: freshRun() }
   return s
 }
 
@@ -175,10 +175,25 @@ export const THREATENED: PuzzleItem = {
   themes: ['fork'],
 }
 
-/** One puzzle of the placement test on the board, after these wrong moves. */
-export async function tested(item: PuzzleItem, ...played: string[]) {
+/** The tenth puzzle of the placement test, asked, or over once `right` says how my try went. */
+export async function tested(item: PuzzleItem, run: Partial<Run> = {}, right?: boolean) {
   const s = await inPlacement(9)
-  s.p.placement!.current = { item, played, missed: played.length > 0 }
+  s.p.placement!.current = { item, run: { ...freshRun(), ...run } }
+  if (right !== undefined) answerPuzzle(s, item, right, now())
+  return s
+}
+
+/** The questions from the lessons I'd skip, the first one asked or answered. */
+export async function inCheck(option?: number) {
+  const s = await inPlacement(24, 2300)
+  const lessons = await pawnLessons()
+  drawCheck(s, lessons, seeded(5))
+  const pl = s.p.placement!
+  // One with options, so an answer is just a number.
+  const lesson = lessons.find((l) => l.id === pl.check![0].lesson)!
+  const q = lesson.concepts.flatMap((c) => c.questions).find((x) => x.kind === 'choice')!
+  pl.check![0] = { lesson: lesson.id, question: q.id, options: [2, 0, 1, 3].filter((i) => q.kind === 'choice' && i < q.options.length) }
+  if (option !== undefined) answerCheck(pl, lesson, { option })
   return s
 }
 
@@ -323,27 +338,18 @@ export const withToday = (s: State) => {
   return s
 }
 
-/** Safe areas of an iPhone with a Dynamic Island, once the app is on the Home Screen. */
+/** An iPhone with a Dynamic Island and its safe areas, once the app is on the Home Screen. */
 export const PHONE = { width: 402, height: 874, top: 62, bottom: 34 }
 export const MAC = { width: 1440, height: 900 }
 
-export async function safeAreas(page: Page) {
-  await page.addInitScript(
-    ([top, bottom]) => {
-      const set = () => {
-        const s = document.createElement('style')
-        s.textContent = `:root{--safe-top:${top}px!important;--safe-bottom:${bottom}px!important}`
-        document.documentElement.append(s)
-      }
-      if (document.documentElement) set()
-      else addEventListener('DOMContentLoaded', set)
-    },
-    [PHONE.top, PHONE.bottom],
-  )
+/** Gives the page the iPhone's own safe areas. The app's styles do the rest, as they do on the phone. */
+export async function safeAreas(page: Page, { top, bottom } = PHONE as { top: number; bottom: number }) {
+  const browser = await page.context().newCDPSession(page)
+  await browser.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } })
 }
 
 /** Writes `s` over the browser's saved progress. */
-const write = (page: Page, s: State) =>
+export const write = (page: Page, s: State) =>
   page.evaluate(
     async ({ p, attempts }) => {
       const wait = <T>(r: IDBRequest<T>) => new Promise<T>((ok, no) => ((r.onsuccess = () => ok(r.result)), (r.onerror = () => no(r.error))))

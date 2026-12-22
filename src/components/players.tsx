@@ -21,8 +21,10 @@ export type Runner = {
   /** What the button does once this one is finished. */
   next: Action
   top: ReactNode
-  /** Exams: one try, then the answer. */
+  /** Exams and the placement test: one try, then the answer. */
   oneTry?: boolean
+  /** The placement test: "I don't know" shows the answer and counts as a miss. */
+  canPass?: boolean
   /** Shown under the coach once it's finished. */
   after?: ReactNode
 }
@@ -40,12 +42,13 @@ const PUZZLE_ASK: Record<string, string> = {
 }
 
 export function PuzzlePlayer({ item, runner, themed }: { item: PuzzleItem; runner: Runner; themed?: boolean }) {
-  const { run, save, next, top, oneTry, after } = runner
+  const { run, save, next, top, oneTry, canPass, after } = runner
   const side = puzzleSide(item)
   const at = puzzleAt(item, run.step)
   const start = puzzleAt(item).fen
   const tried = lastMoveOf(run)
-  const wrong = run.phase === 'wrong' ? playUci(at.fen, tried!) : null
+  const miss = tried && (run.phase === 'wrong' || run.phase === 'shown') ? playUci(at.fen, tried) : null
+  const wrong = run.phase === 'wrong' ? miss : null
 
   // The engine finds the opponent's best reply to a wrong move, so I see what it costs.
   const cost = useAsync(wrong ? `${item.id}/${run.step}/${tried}` : null, async () => ({
@@ -66,7 +69,8 @@ export function PuzzlePlayer({ item, runner, themed }: { item: PuzzleItem; runne
     const end = playUci(at.fen, tried!)
     frames.push({ fen: end?.fen ?? at.fen, last: tried! })
   } else {
-    // Shown: the rest of the answer plays itself.
+    // Shown: my wrong move, back again, and then the answer plays itself.
+    if (miss) frames.push({ fen: miss.fen, last: tried! })
     frames.push(at)
     for (let i = run.step + 1; i < item.moves.length; i++) frames.push(puzzleAt(item, i))
   }
@@ -97,10 +101,18 @@ export function PuzzlePlayer({ item, runner, themed }: { item: PuzzleItem; runne
     }, false)
   }
 
+  const pass = () =>
+    save((r) => {
+      r.misses++
+      r.last = undefined
+      r.phase = 'shown'
+    }, false)
+
   const marks: Record<string, Mark> = {}
   const answer = answerAt(item, run.step)
   if (run.phase === 'ask' && run.misses >= GUIDED.highlightAfter) marks[answer.slice(0, 2)] = 'hint'
   if (wrong && shown.over && shown.last) marks[shown.last.slice(2, 4)] = 'wrong'
+  if (run.phase === 'shown' && shown.fen === miss?.fen) marks[tried!.slice(2, 4)] = 'wrong'
   if (run.phase === 'solved') marks[tried!.slice(2, 4)] = 'right'
 
   let coach: ReactNode
@@ -114,7 +126,8 @@ export function PuzzlePlayer({ item, runner, themed }: { item: PuzzleItem; runne
           ? `${foeOf(side)} answered ${sanAt(item, run.step)}. Keep going.`
           : ask
     coach = <Coach head={`You’re ${COLOR_NAMES[side]}`}>{text}</Coach>
-    action = { label: 'Play your move on the board' }
+    // Off until the position is on the board, so a second tap on "Next puzzle" can't press it.
+    action = canPass ? { label: 'I don’t know', press: pass, disabled: !shown.over } : { label: 'Play your move on the board' }
   } else if (run.phase === 'wrong') {
     const { value, error } = cost
     const san = wrong!.move.san
@@ -154,6 +167,7 @@ export function PuzzlePlayer({ item, runner, themed }: { item: PuzzleItem; runne
     <Play
       top={top}
       action={action}
+      quiet={run.phase === 'ask'}
       board={
         <Board
           fen={shown.fen}

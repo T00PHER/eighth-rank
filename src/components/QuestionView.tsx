@@ -27,11 +27,9 @@ type Props = {
   next: Action
   /** A line before the question, the first time. */
   intro?: string
-  /** No sound that gives the answer away. */
-  silent?: boolean
 }
 
-export function QuestionView({ top, q, options, draft, answer, replies, paragraph, onDraft, onAnswer, next, intro, silent }: Props) {
+export function QuestionView({ top, q, options, draft, answer, replies, paragraph, onDraft, onAnswer, next, intro }: Props) {
   const right = answer ? isRight(q, answer) : null
   // Drags and quick taps show at once, before the save comes back.
   const [squares, setSquares] = useState<string[]>(draft?.squares ?? [])
@@ -40,7 +38,7 @@ export function QuestionView({ top, q, options, draft, answer, replies, paragrap
   }, [q.id, answer === undefined])
 
   const submit = (a: Answer) => {
-    if (!silent) sound(isRight(q, a) ? 'right' : 'wrong')
+    sound(isRight(q, a) ? 'right' : 'wrong')
     onAnswer(a)
   }
 

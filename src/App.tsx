@@ -104,7 +104,7 @@ function Bars({ quiet }: { quiet: boolean }) {
     <>
       {error && (
         <p className="toast" role="alert">
-          <span className="needs">Not saved</span> {error}. Free up some storage, then answer again.
+          <span className="needs">Not saved</span> {error}
         </p>
       )}
       {!isFramed && <NewVersion quiet={quiet || !!error} />}
@@ -122,7 +122,7 @@ function NewVersion({ quiet }: { quiet: boolean }) {
   if (ready && !quiet)
     return (
       <p className="toast" role="status">
-        A new version is ready.
+        A new version is ready. Your progress stays.
         <button className="link" onClick={() => updateServiceWorker(true)}>
           Update now
         </button>

@@ -1,13 +1,14 @@
 /**
  * What gets saved.
  *
- * Rules for changing this file: raise SAVE_VERSION, add a step to `migrate`, and never drop or
- * reset anything. Lesson and question IDs never change. New lessons need no change here.
+ * Rules for changing this file: raise SAVE_VERSION, add a step to `migrate`, run `npm run saves`,
+ * and never drop or reset anything. Lesson and question IDs never change. New lessons need no
+ * change here.
  */
 import { PLACEMENT, SKILLS, type RankId, type SkillId } from '../config'
 import type { DrillKind, Side } from '../content/types'
 
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 
 export type Rating = { r: number; sd: number; n: number }
 
@@ -135,10 +136,13 @@ export type Placement = {
   /** The skill of each of the 24 puzzles, mixed. */
   plan: SkillId[]
   answers: PlacementAnswer[]
-  current?: { item: PuzzleItem; played: string[]; missed: boolean }
+  /** The puzzle on the board. After my try it stays there until I go on. */
+  current?: { item: PuzzleItem; run: Run }
   /** The two questions from each lesson I'd be skipping. */
   check?: { lesson: string; question: string; options?: number[]; right?: boolean }[]
   draft?: { option?: number; squares?: string[] }
+  /** What I answered to the check question on the screen, until I go on. */
+  answer?: Answer
   result?: {
     rating: number
     low: number
@@ -324,6 +328,18 @@ export const lessonOf = (p: Progress, id: string): LessonProgress => (p.lessons[
 /** Reads a lesson without creating it. */
 export const peekLesson = (p: Progress, id: string): LessonProgress => p.lessons[id] ?? freshLesson()
 
+/** What turns a save of each version into the next one. */
+const steps: Record<number, (p: Progress) => Progress> = {
+  // Placement puzzles became runs, like all the others. `played` held my moves and the replies.
+  // Right moves are kept. After a wrong one the puzzle starts over: version 1 hadn't told me yet.
+  1: (p) => {
+    if (!p.placement?.current) return p
+    const { item, played, missed } = p.placement.current as unknown as { item: PuzzleItem; played: string[]; missed: boolean }
+    const step = missed ? 0 : 2 * Math.ceil(played.length / 2)
+    return { ...p, placement: { ...p.placement, current: { item, run: { ...freshRun(), step } } } }
+  },
+}
+
 /**
  * Brings an older save up to date, one version at a time. Fields it doesn't know are kept, so a
  * save that has passed through a newer app survives too.
@@ -332,6 +348,7 @@ export function migrate(saved: Progress, now: Date): Progress {
   if (typeof saved?.version !== 'number') throw new Error("This file doesn’t hold Eighth Rank progress.")
   if (saved.version > SAVE_VERSION)
     throw new Error('This progress was saved by a newer version of the app. Update the app, then try again.')
+  for (let v = saved.version; v < SAVE_VERSION; v++) saved = steps[v]?.(saved) ?? saved
   const base = freshProgress(now)
   return {
     ...base,

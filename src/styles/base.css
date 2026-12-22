@@ -5,6 +5,11 @@
 }
 
 html {
+  /*
+   * iOS tells a page shorter than the screen that the screen ends one status bar early (WebKit bug
+   * 301108), so the button floats and the board shrinks. A page as tall as the screen gets all of it.
+   */
+  min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
   background: var(--forest);
   color: var(--white);
   font-family: var(--ui);

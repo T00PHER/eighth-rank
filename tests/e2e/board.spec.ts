@@ -7,7 +7,10 @@ import { stored, tested, THREATENED } from './states'
 const isPhone = (page: Page) => page.viewportSize()!.width < 700
 /** A tap or a click right now, wherever things are, the way a person does it. */
 const hitAt = (page: Page, { x, y }: { x: number; y: number }) => (isPhone(page) ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
-const played = async (page: Page) => (await stored(page)).p.placement!.current!.played[0]
+const played = async (page: Page) => {
+  const { last } = (await stored(page)).p.placement!.current!.run
+  return last && 'move' in last && last.move
+}
 
 const middle = async (page: Page, sq: string) => {
   const b = (await square(page, sq).boundingBox())!

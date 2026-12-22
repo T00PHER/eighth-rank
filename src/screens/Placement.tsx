@@ -1,21 +1,19 @@
-/** The placement test: a rating to start from, 24 puzzles with no verdicts, a few check questions, and the result. */
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { DEPTH, PLACEMENT, type RankId } from '../config'
+/** The placement test: a rating to start from, 24 puzzles, a few check questions, and the result. */
+import { useCallback, useEffect, useState } from 'react'
+import { PLACEMENT, type RankId } from '../config'
 import { lessonEntry } from '../content/catalog'
 import { loadLesson } from '../content/load'
-import { Board } from '../components/Board'
 import { useAsync } from '../components/hooks'
-import { Coach, Play, TopBar } from '../components/Play'
+import { TopBar } from '../components/Play'
 import { Badge } from '../components/Piece'
-import { usePlayback, type Frame } from '../components/playback'
+import { PuzzlePlayer, type Runner } from '../components/players'
 import { QuestionView } from '../components/QuestionView'
 import { Wait } from '../components/Wait'
-import { Chess, COLOR_NAMES, playUci } from '../lib/chess'
-import { think } from '../lib/engine'
 import { nextLesson, rankForChesscom, rankIndex, rankInfo } from '../lib/path'
 import {
   answerCheck,
   answerPuzzle,
+  checkQuestion,
   drawCheck,
   estimateNow,
   PLACEMENT_COUNT,
@@ -25,11 +23,9 @@ import {
   startPlacement,
   testDone,
 } from '../lib/placement'
-import type { Placement } from '../lib/progress'
+import { freshRun, type Placement } from '../lib/progress'
 import { puzzles } from '../lib/puzzles'
 import { findQuestion } from '../lib/questions'
-import { answerAt, judgeMove, movesToFind, puzzleSide } from '../lib/solve'
-import { sound } from '../lib/sound'
 import { change, getState, useApp } from '../lib/store'
 import { triedIds } from '../lib/sets'
 import { go } from '../router'
@@ -56,7 +52,7 @@ export function PlacementScreen() {
             <li>
               <b>Expect to miss half or more.</b> Each puzzle is picked to match the level you’ve shown so far, so a miss is normal.
             </li>
-            <li>You won’t hear right or wrong until the end. Sometimes you’ll play two or three moves in a row.</li>
+            <li>After each puzzle you’ll see if you were right, and the answer if you weren’t. Some take two or three moves.</li>
             <li>
               No idea? Press <b>I don’t know</b>. It counts as a miss and saves you a guess.
             </li>
@@ -105,45 +101,45 @@ function AskRating({ pl }: { pl: Placement }) {
 
 function Test({ pl }: { pl: Placement }) {
   const [error, setError] = useState<string | null>(null)
-  const over = testDone(pl)
-  const waiting = !over && !pl.current
+  const [busy, setBusy] = useState(false)
 
-  const serve = useCallback(async () => {
+  /** After each puzzle: the next one, and after the last the questions from lessons I'd skip, or the result. */
+  const goOn = useCallback(async () => {
+    setBusy(true)
     setError(null)
     try {
       const s = getState()
       const live = s.p.placement!
-      const skill = live.plan[live.answers.length]
-      const item = await puzzles.forPlacement(skill, estimateNow(live).mean, triedIds(s), Math.random)
-      change((x) => {
+      if (!testDone(live)) {
+        const item = await puzzles.forPlacement(live.plan[live.answers.length], estimateNow(live).mean, triedIds(s), Math.random)
+        change((x) => {
+          const mine = x.p.placement
+          if (mine?.answers.length === live.answers.length && mine.current?.run.phase !== 'ask') mine.current = { item, run: freshRun() }
+        })
+        return
+      }
+      const { rank } = scoreTest(live)
+      const skipped = await Promise.all(skippedLessons(s.p, rankIndex(rank) > rankIndex(s.p.rank) ? rank : s.p.rank).map(loadLesson))
+      change((x, now) => {
         const mine = x.p.placement
-        if (mine && !mine.current && mine.answers.length === live.answers.length) mine.current = { item, played: [], missed: false }
+        if (mine?.phase !== 'test') return
+        mine.current = undefined
+        if (skipped.length) drawCheck(x, skipped.map((l) => l.lesson))
+        else settle(x, now)
       })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
     }
   }, [])
+  const empty = !pl.current
   useEffect(() => {
-    if (waiting) void serve()
-  }, [waiting, pl.answers.length, serve])
+    if (empty) void goOn()
+  }, [empty, goOn])
 
-  // All 24 done: straight to the result, or to the questions from lessons I'd be skipping.
-  useEffect(() => {
-    if (!over) return
-    const s = getState()
-    const { rank } = scoreTest(s.p.placement!)
-    const skipped = skippedLessons(s.p, rankIndex(rank) > rankIndex(s.p.rank) ? rank : s.p.rank)
-    if (!skipped.length) {
-      change((x, now) => settle(x, now))
-      return
-    }
-    Promise.all(skipped.map(loadLesson)).then(
-      (all) => change((x) => drawCheck(x, all.map((l) => l.lesson))),
-      (e: Error) => setError(e.message),
-    )
-  }, [over])
-
-  const n = Math.min(pl.answers.length + 1, PLACEMENT_COUNT)
+  // Until I've had my try, the puzzle on the board isn't among the answers yet.
+  const n = Math.min(pl.answers.length + (empty || pl.current!.run.phase === 'ask' ? 1 : 0), PLACEMENT_COUNT)
   const top = (
     <TopBar title={title} count={`${n}/${PLACEMENT_COUNT}`} onClose={home}>
       <span className="bar thin" role="progressbar" aria-label="Puzzles done" aria-valuemin={0} aria-valuemax={PLACEMENT_COUNT} aria-valuenow={pl.answers.length}>
@@ -151,93 +147,35 @@ function Test({ pl }: { pl: Placement }) {
       </span>
     </TopBar>
   )
-  if (error) return <Wait top={top} text={`${error}. Check that you’re online for the first load, then try again.`} action={{ label: 'Try again', press: serve }} />
-  if (!pl.current) return <Wait top={top} text={over ? 'Working out your result' : 'Picking the next puzzle'} />
-  return <TestPuzzle key={pl.current.item.id} current={pl.current} top={top} />
-}
-
-/**
- * One puzzle of the test. The board never says whether a move was right: after a wrong one the
- * opponent answers as usual, and I play as many moves as the solution has. If an answer ends the
- * game first, usually by checkmating me, the puzzle ends there.
- */
-function TestPuzzle({ current, top }: { current: NonNullable<Placement['current']>; top: ReactNode }) {
-  const { item, played, missed } = current
-  const side = puzzleSide(item)
-  const need = movesToFind(item)
-
-  // The game so far: my moves, and each reply, from the solution while I'm on it.
-  const line = [item.moves[0], ...played]
-  const fens: Frame[] = [{ fen: item.fen }]
-  for (const uci of line) {
-    const next = playUci(fens[fens.length - 1].fen, uci)
-    if (next) fens.push({ fen: next.fen, last: uci })
+  if (error) return <Wait top={top} text={`${error}. Check that you’re online for the first load, then try again.`} action={{ label: 'Try again', press: goOn }} />
+  if (!pl.current) return <Wait top={top} text={testDone(pl) ? 'Working out your result' : 'Picking the next puzzle'} />
+  const { item, run } = pl.current
+  const runner: Runner = {
+    run,
+    top,
+    oneTry: true,
+    canPass: true,
+    next: { label: testDone(pl) ? 'Finish the puzzles' : 'Next puzzle', press: goOn, disabled: busy },
+    save: (edit, right) =>
+      change((x, now) => {
+        const live = x.p.placement?.current
+        if (live?.item.id !== item.id || live.run.phase !== 'ask') return
+        edit(live.run)
+        if (right !== undefined) answerPuzzle(x, item, right, now)
+      }),
   }
-  const now = fens[fens.length - 1]
-  const mine = now.fen.split(' ')[1] === side
-  const moved = Math.ceil(played.length / 2)
-  const end = mine ? endOf(now.fen) : null
-
-  const finish = useCallback((right: boolean) => change((x, t) => answerPuzzle(x, item, right, t)), [item])
-
-  useAsync(!mine && moved < need ? `${item.id}/${played.length}` : null, async () => {
-    // On the solution, the reply comes from the puzzle. Off it, the engine answers.
-    const reply = missed ? (await think(now.fen, DEPTH.app)).move : item.moves[1 + played.length]
-    change((x) => {
-      const live = x.p.placement?.current
-      if (live && live.item.id === item.id && live.played.length === played.length) live.played.push(reply)
-    })
-    return true
-  })
-
-  const play = (uci: string) => {
-    sound(playUci(now.fen, uci)?.move.captured ? 'capture' : 'move')
-    const step = played.length
-    const right = !missed && judgeMove(item, step, uci) === 'right'
-    const early = right && uci !== answerAt(item, step)
-    const after = playUci(now.fen, uci)!.fen
-    const last = moved + 1 >= need || early || new Chess(after).isGameOver()
-    if (last) return finish(right)
-    change((x) => {
-      const live = x.p.placement!.current!
-      live.played.push(uci)
-      live.missed ||= !right
-    })
-  }
-  const shown = usePlayback(fens.slice(-2), `${item.id}/${played.length}`, played.length ? 380 : 700)
-  if (end && shown.over)
-    return (
-      <Play top={top} board={<Board fen={now.fen} side={side} last={now.last} />} action={{ label: 'Next puzzle', press: () => finish(false) }}>
-        <Coach head={end}>The game is over, so this puzzle ends here.</Coach>
-      </Play>
-    )
-  return (
-    <Play
-      top={top}
-      board={<Board fen={shown.fen} side={side} last={shown.last} onMove={mine && !end && shown.over ? play : undefined} />}
-      action={{ label: 'I don’t know', press: () => finish(false) }}
-      quiet
-    >
-      <Coach head={`You’re ${COLOR_NAMES[side]}`}>{moved === 0 ? 'Find the best move.' : 'Keep going: find the next move.'}</Coach>
-    </Play>
-  )
-}
-
-/** How the game ended, if it has. */
-function endOf(fen: string) {
-  const game = new Chess(fen)
-  if (!game.isGameOver()) return null
-  return game.isCheckmate() ? 'Checkmate' : game.isStalemate() ? 'Stalemate' : 'Draw'
+  return <PuzzlePlayer key={item.id} item={item} runner={runner} />
 }
 
 function Check({ pl }: { pl: Placement }) {
-  const at = pl.check!.find((c) => c.right === undefined)
-  const n = pl.check!.indexOf(at!) + 1
+  const at = checkQuestion(pl)
+  const all = pl.check!.length
+  const n = at ? pl.check!.indexOf(at) + 1 : all
   const loaded = useAsync(at?.lesson ?? null, () => loadLesson(at!.lesson))
   useEffect(() => {
     if (!at) change((x, now) => settle(x, now))
   }, [!at])
-  const top = <TopBar title="Lessons you’d skip" count={`${n || pl.check!.length}/${pl.check!.length}`} onClose={home} />
+  const top = <TopBar title="Lessons you’d skip" count={`${n}/${all}`} onClose={home} />
   const found = at && loaded.value && findQuestion(loaded.value.lesson, at.question)
   if (!at || !found) return <Wait top={top} text={loaded.error?.message ?? 'Opening the question'} />
   return (
@@ -247,12 +185,12 @@ function Check({ pl }: { pl: Placement }) {
       q={found.question}
       options={at.options}
       draft={pl.draft}
+      answer={pl.answer}
       replies={loaded.value!.replies}
       intro={n === 1 ? 'You placed above Pawn. Two quick questions from each lesson you’d skip. A miss puts that lesson first.' : undefined}
-      next={{ label: 'Next' }}
+      next={{ label: n === all ? 'See my result' : 'Next question', press: () => change((x) => void (x.p.placement!.answer = undefined)) }}
       onDraft={(d) => change((x) => (x.p.placement!.draft = d))}
       onAnswer={(a) => change((x) => answerCheck(x.p.placement!, loaded.value!.lesson, a))}
-      silent
     />
   )
 }

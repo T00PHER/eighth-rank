@@ -4,7 +4,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { dayOf } from './dates'
-import { loadSaved, replaceAll, save } from './db'
+import { loadSaved, NewerSave, replaceAll, save } from './db'
 import { unlockExam } from './path'
 import { freshProgress, migrate, type State } from './progress'
 import { planToday } from './today'
@@ -65,7 +65,7 @@ export function change<T>(edit: (s: State, now: Date) => T): T {
       }
     })
     .catch((e: unknown) => {
-      saveError = e instanceof Error ? e.message : String(e)
+      saveError = e instanceof NewerSave ? e.message : `${e instanceof Error ? e.message : String(e)}. Free up some storage, then answer again.`
       tell()
     })
   tell()

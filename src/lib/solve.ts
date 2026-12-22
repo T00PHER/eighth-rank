@@ -23,9 +23,6 @@ export const puzzleSide = (p: Puzzle) => puzzleAt(p).fen.split(' ')[1] as Side
 /** The move that solves this step. */
 export const answerAt = (p: Puzzle, step: number) => p.moves[1 + step]
 
-/** How many moves I have to find. */
-export const movesToFind = (p: Puzzle) => Math.floor(p.moves.length / 2)
-
 export function judgeMove(p: Puzzle, step: number, uci: string): 'right' | 'wrong' {
   if (uci === answerAt(p, step)) return 'right'
   const played = playUci(puzzleAt(p, step).fen, uci)

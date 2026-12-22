@@ -9,7 +9,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { writtenLessons } from '../../src/content/catalog'
 import { legalUci } from '../../src/lib/chess'
 import type { State } from '../../src/lib/progress'
-import { movesToFind } from '../../src/lib/solve'
+import { judgeMove } from '../../src/lib/solve'
 import { answer, asked, board, button, checkmate, hit, move, myMove, press, readAll, solve, start, tapSquare } from './driver'
 import { brandNew, lessonFile, PHONE, stored, upTo } from './states'
 
@@ -83,32 +83,27 @@ async function takeTest(page: Page, answer: (i: number, rating: number) => 'righ
   await press(page)
   for (let i = 0; i < 24; i++) {
     const current = async () => (await stored(page)).p.placement!.current
-    await expect.poll(async () => (await stored(page)).p.placement!.answers.length).toBe(i)
-    await expect.poll(async () => !!(await current())).toBe(true)
+    await expect(page.locator('.top-count')).toHaveText(`${i + 1}/24`)
+    await expect.poll(async () => (await current())?.run.phase).toBe('ask')
     const { item } = (await current())!
-    const how = answer(i, item.rating)
-    if (how === 'pass') {
-      await myMove(page)
-      await press(page)
-      continue
+    await myMove(page)
+    let how = answer(i, item.rating)
+    if (how === 'wrong') {
+      const other = legalUci((await board(page).getAttribute('data-fen'))!).find((m) => m.length === 4 && judgeMove(item, 0, m) === 'wrong')
+      // Sometimes the only legal move is the right one.
+      if (other) await move(page, other)
+      else how = 'pass'
     }
-    for (let n = 0; n < movesToFind(item); n++) {
-      // A wrong move can let the opponent end the game, and then only the button is left.
-      await expect(page.locator('.board.active').or(page.getByRole('button', { name: 'Next puzzle' })).first()).toBeVisible({ timeout: 15_000 })
-      if (await page.getByRole('button', { name: 'Next puzzle' }).count()) {
-        await press(page)
-        break
+    if (how === 'pass') await press(page)
+    if (how === 'right')
+      for (let step = 0; step + 1 < item.moves.length; step += 2) {
+        await expect.poll(async () => (await current())!.run.step).toBe(step)
+        await myMove(page)
+        await move(page, item.moves[1 + step])
       }
-      const fen = (await board(page).getAttribute('data-fen'))!
-      const right = item.moves[1 + 2 * n]
-      // Sometimes the only legal move is the right one, and the next one can be wrong instead.
-      const legal = legalUci(fen)
-      const other = legal.find((m) => m !== right && m.length === 4) ?? legal[0]
-      await move(page, how === 'right' ? right : other)
-      // Off the solution the app's own engine answers, and I keep going until my moves are used up.
-      await expect.poll(async () => (await current())?.item.id !== item.id || (await current())!.played.length === 2 * (n + 1)).toBe(true)
-      if ((await current())?.item.id !== item.id) break
-    }
+    await expect(page.locator(`[data-verdict="${how === 'right' ? 'right' : 'wrong'}"]`)).toBeVisible()
+    await expect(button(page)).toHaveText(i === 23 ? 'Finish the puzzles' : 'Next puzzle')
+    await press(page)
   }
 }
 
@@ -150,7 +145,10 @@ test('offline: a perfect placement test asks about the lessons it would skip', a
       await myMove(page)
       await move(page, q.accept[0])
     }
-    await expect.poll(async () => (await stored(page)).p.placement!.check!.filter((x) => x.right !== undefined).length).toBe(i + 1)
+    await expect(page.locator('[data-verdict="right"]')).toBeVisible()
+    expect((await stored(page)).p.placement!.check!.filter((x) => x.right).length).toBe(i + 1)
+    await expect(button(page)).toHaveText(i === 13 ? 'See my result' : 'Next question')
+    await press(page)
   }
   // With 500 on chess.com, one rank up is as far as it goes.
   await expect(page.getByRole('heading', { name: 'You’re a Knight' })).toBeVisible()

@@ -21,7 +21,13 @@
   --round-m: 16px;
   --round-s: 10px;
 
-  --safe-top: env(safe-area-inset-top, 0px);
+  /*
+   * iOS 26 and later blur a strip at the top of a Home Screen app that was added while its status
+   * bar was see-through. It reaches 43px below the status bar, and no page can turn it off, so there
+   * everything starts 36px lower. An app added since then starts below the status bar: the inset is
+   * 0, and so is this.
+   */
+  --safe-top: calc(env(safe-area-inset-top, 0px) + min(36px, 36 * env(safe-area-inset-top, 0px)));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);

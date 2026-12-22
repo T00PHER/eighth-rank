@@ -24,7 +24,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/configure-pages@v6
+      - id: pages
+        uses: actions/configure-pages@v6
+      # Rehearses the update first: the app that's online now, with progress in it, becomes this one.
+      # If any progress gets lost, this stops and nothing is published.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:update
+        env:
+          OLD: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

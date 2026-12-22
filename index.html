@@ -8,7 +8,6 @@
     <meta name="theme-color" content="#0F4454" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Eighth Rank" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -16,9 +15,22 @@
       html {
         background: #0f4454;
       }
+
+      /* iOS colors the status bar after the bar it finds here, and blurs the top of the app if there's none. This one paints nothing. */
+      .status-bar {
+        position: fixed;
+        z-index: 99;
+        inset: 0 0 auto;
+        height: 11px;
+        background-color: #0f4454;
+        -webkit-background-clip: text;
+        background-clip: text;
+        pointer-events: none;
+      }
     </style>
   </head>
   <body>
+    <div class="status-bar" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="./src/main.tsx"></script>
   </body>

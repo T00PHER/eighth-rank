@@ -7,7 +7,7 @@ A personal chess trainer for one learner, a beginner aiming for master. It's an 
 1. **The gate.** Each lesson runs Reading → Questions → Guided lesson → Practice. One function, `isOpen` in `src/lib/gate.ts`, decides what's open, and every screen, link and typed address goes through it. No skip button, and no test shortcut in the finished app.
 2. **No chess from memory.** Every position is a Lichess puzzle or a short legal game played out in chess.js. Every claim has a check line beside it. `npm run check:content` recomputes all of them with chess.js and Stockfish at depth 16. If it fails, fix the content, never the checker.
 3. **All text is ours.** Never copy from chess.com, Lichess studies or books. No statistics without a named source. Our own name, logo, icons and sounds.
-4. **Saved progress is sacred.** Lesson and question ids never change and are never reused. Adding lessons resets nothing. Changing the save format means raising `SAVE_VERSION` and adding a step to `migrate` in `src/lib/progress.ts`.
+4. **Saved progress is sacred.** No update may lose any of it. Lesson and question ids never change and are never reused. Adding lessons resets nothing. Changing the save format means raising `SAVE_VERSION`, adding a step to `migrate` in `src/lib/progress.ts` and running `npm run saves`. `tests/saves` holds saves of every version, because phones still do: never touch the older files. Never publish an older app after a newer one changed the format. Old code refuses newer saves, so fix forward.
 5. **The colors:** Sand `#CAB5A7`, Forest `#0F4454` and white. Everything else is a lighter or darker shade of those. They live in `src/config.ts` and `src/styles/tokens.css`, and a test keeps the two equal. A reading is a white page with Forest text. Everything else is Forest. A solid white badge means "this needs you", and nothing else uses it.
 6. **Never call a rating in the app a chess.com rating.** Puzzle ratings and Otto's level are on Lichess's scales. Ranks never go down. King needs a real 2200 US Chess rating.
 7. **No lives, ads, countdowns or guilt messages.** The coach is direct and names pieces and squares, without empty praise.
@@ -25,6 +25,8 @@ Every number that tunes the trainer is in `src/config.ts`.
 | `npm run dev`, `npm run build`, `npm run preview` | the app |
 | `npm test` | unit tests |
 | `npm run test:e2e` | browser tests on the built app: the gate, saving, offline, fit at 402 × 874 and 1440 × 900 |
+| `OLD=<address or folder> npm run test:update` | rehearses the update of an app with progress in it, and opens every old save. The Publish workflow runs it before every publish and stops if anything is lost |
+| `npm run saves` | after a change of the save format: writes this version's saves for that test |
 | `LIVE_URL=<address> npm run test:live` | uses the app where it's published. The Publish workflow runs it after every publish |
 | `npm run check:content [-- p2] [--cached]` | the content checker. Finish with a run without `--cached` |
 | `npm run fens`, `replies`, `coach -- <id>` | fill in positions, work out wrong moves, read what the coach says |
@@ -44,7 +46,7 @@ Browser tests need a browser once: `npx playwright install chromium`.
 - `src/lib/opponent/`: Otto. `features` describes a move the way a person sees it, `model` turns that into chances for a level, `otto` picks.
 - `src/screens/`, `src/components/`: what's on the screen.
 - `public/puzzles`, `public/drills`, `public/opponent`: data made by the scripts and cached for offline use. Never edit by hand.
-- `scripts/`: the tools above. `tests/unit`, `tests/e2e`.
+- `scripts/`: the tools above. `tests/unit`, `tests/e2e`, `tests/update`, `tests/live`, and `tests/saves` with old saves.
 
 ## Traps
 
@@ -54,6 +56,8 @@ Browser tests need a browser once: `npx playwright install chromium`.
 - Engine numbers stop growing with the material, so never turn them into points.
 - In React effects, never return the promise from `scrollTo` or `change()`.
 - Rebuild before browser tests. They run the built app, not the source.
+- iOS 26 and later blur the top 105 points of the learner's installed app, and no page can turn that off. `--safe-top` leaves the room, so put nothing above it. `iphone.spec.ts` checks every screen.
+- iOS tells a page shorter than the screen that the screen is one status bar shorter. The `min-height` on `html` in `base.css` prevents it.
 - The board hears a finger and a mouse in different ways. Browser tests tap with `hit` from `tests/e2e/driver.ts`, which sends real touches on the iPhone, so don't use `click()` there.
 - Browser tests turn animations off, except in `board.spec.ts`. While a piece slides, react-chessboard still holds it on the square it left.
 

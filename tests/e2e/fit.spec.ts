@@ -99,8 +99,13 @@ function looks(lesson: Lesson): Look[] {
 export const measure = (page: Page) =>
   page.evaluate(() => {
     const box = (q: string) => document.querySelector(q)?.getBoundingClientRect()
-    const css = getComputedStyle(document.documentElement)
-    const safe = (side: string) => parseFloat(css.getPropertyValue(`--safe-${side}`)) || 0
+    const safe = (side: string) => {
+      const probe = document.body.appendChild(document.createElement('i'))
+      probe.style.cssText = `position: fixed; height: var(--safe-${side})`
+      const { height } = probe.getBoundingClientRect()
+      probe.remove()
+      return height
+    }
     const panel = document.querySelector('.panel')!
     const main = box('[data-main]')!
     const board = box('.board')!

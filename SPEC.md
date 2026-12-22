@@ -4,6 +4,8 @@
 >
 > - **21 December 2026, colors:** Sand `#CAB5A7`, Forest `#0F4454` and white. They replace royal blue, navy and red everywhere in this file. "Blue" below now means Forest, and "red means this needs you" is now a solid white badge with an ×, or with a word.
 > - **22 December 2026, an opponent:** "I also want you to put an AI inside of this app that will play me as an opponent. and will play like a normal person at the same level that I am." This adds a fifth tab, Play. It replaces the sentence near the end that leaves out playing against the computer, and "the four tabs" now means five.
+> - **22 December 2026, the placement test:** "I want a screen between the last move and the next lesson. I should do my last move then it should give me a check or something, then you can press a button that says next or something." Every puzzle now ends with a check or the answer, and a Next button. It replaces "no right or wrong until the end" below.
+> - **22 December 2026, updates:** "make sure that when you update I don't lose my progress". Every update is now rehearsed with progress in the app before it's published.
 > - **22 December 2026, public code:** my chess.com ratings and number of games are taken out of this file, because this repository can be read by anyone.
 
 Build me a personal chess trainer that runs on my iPhone and my MacBook. The working title is **Eighth Rank**, after the row where a pawn promotes.

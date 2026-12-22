@@ -26,7 +26,9 @@ test('the published app starts, plays and works without a network', async ({ pag
   }).toPass()
   for (let i = 1; i <= 24; i++) {
     await expect(count).toHaveText(`${i}/24`)
-    await expect(board(page)).toBeVisible()
+    await expect(button(page)).toHaveText('I don’t know')
+    await press(page)
+    await expect(page.locator('[data-verdict="wrong"]')).toBeVisible()
     await press(page)
   }
   await expect(page.getByRole('heading', { name: 'You’re a Pawn' })).toBeVisible()

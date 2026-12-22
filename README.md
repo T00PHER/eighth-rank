@@ -24,7 +24,7 @@ Your progress stays on the device. **Settings → Export** saves it as a file, a
 
 ## Publish a change
 
-Push to `main`, then open **Actions → Publish** and press **Run workflow**. It tests, builds and publishes the app, then opens the published app in a browser and uses it. Open copies of the app offer the update with an Update button, and progress stays.
+Push to `main`, then open **Actions → Publish** and press **Run workflow**. It tests and builds the app, then rehearses the update: the app that's online now, with progress in it, becomes the new one. If any progress gets lost, nothing is published. Then it publishes the app, opens it in a browser and uses it. Open copies of the app offer the update with an Update button.
 
 Keep the address. Saved progress belongs to it, so renaming the repository or the account means exporting first and importing at the new address.
 

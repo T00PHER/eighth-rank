@@ -54,11 +54,9 @@ export function capRank(raw: RankId, chesscom: number | null): RankId {
 /** The final number: the estimate minus half its standard deviation. */
 export const finalRating = (mean: number, sd: number) => mean - PLACEMENT.shaveSd * sd
 
-/** Saves one puzzle's result without saying whether it was right. */
+/** Saves my one try at a puzzle. */
 export function answerPuzzle(s: State, item: PuzzleItem, right: boolean, now: Date) {
-  const pl = s.p.placement!
-  pl.answers.push({ id: item.id, rating: item.rating, skill: item.skill, right })
-  pl.current = undefined
+  s.p.placement!.answers.push({ id: item.id, rating: item.rating, skill: item.skill, right })
   s.attempts.push({
     at: now.toISOString(),
     day: dayOf(now),
@@ -115,11 +113,16 @@ export function drawCheck(s: State, lessons: Lesson[], rng: Rng = Math.random) {
   pl.phase = 'check'
 }
 
+/** The check question on the screen: the one I've just answered, or the next one. */
+export const checkQuestion = (pl: Placement) =>
+  pl.answer ? [...pl.check!].reverse().find((c) => c.right !== undefined) : pl.check!.find((c) => c.right === undefined)
+
 export function answerCheck(pl: Placement, lesson: Lesson, answer: Answer) {
   const at = pl.check!.find((c) => c.right === undefined)
-  if (!at) return
+  if (!at || pl.answer) return
   const found = findQuestion(lesson, at.question)
   at.right = !!found && isRight(found.question, answer)
+  pl.answer = answer
   pl.draft = undefined
 }
 

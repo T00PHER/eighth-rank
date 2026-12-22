@@ -14,6 +14,8 @@ Choices made without asking, each with the reason. Where one differs from `SPEC.
 - **My piece is white on dark squares and Forest on light ones.** A white pawn on a light square all but disappears.
 - **In practice, the top bar shows my last ten tries instead of the stage.** They decide when the lesson is done.
 - **Fonts are Latin only.** It keeps the download small.
+- **On your iPhone everything starts 36 points below the status bar.** iOS 26 and later blur a strip there in an app installed the way yours is, and nothing in the app can turn that off. New installs start right below the status bar, and by other developers' tests they have no blur.
+- **Every page is at least as tall as the screen.** iOS cuts a shorter one off one status bar early, which left the button floating and the board too small.
 
 ## The gate and the lessons
 
@@ -41,7 +43,8 @@ Choices made without asking, each with the reason. Where one differs from `SPEC.
 
 ## Placement, ratings and ranks
 
-- **During the placement test, play goes on after a wrong move.** Stopping there would tell me it was wrong before the end. Only a reply that ends the game, such as checkmate, ends the puzzle early.
+- **Every placement puzzle ends with a check or the answer, and a Next button.** You asked for it on 22 December 2026. The spec said "no right or wrong until the end", so this replaces that. The questions about lessons you'd skip work the same way.
+- **A wrong move ends a placement puzzle at once.** Playing on only made sense while the miss stayed a secret. "I don't know" shows the answer too.
 - **Placement puzzles don't count toward the refresher's 60%.** The test aims at half right, so it would trigger one at once.
 - **Ratings move with a Glicko-style update that never gets smaller than about 20 points a puzzle.** They settle quickly and can still follow real progress.
 - **Review gaps count from the last review.** Missed drills and guided positions come back too, placement misses don't.
@@ -53,6 +56,7 @@ Choices made without asking, each with the reason. Where one differs from `SPEC.
 - **A stage of a lesson, a review set, a refresher, a checkpoint or an exam keeps the streak.** A freeze is used by itself when a day is missed.
 - **The real game on chess.com is ticked by hand.** The app can't see it yet. A finished game against Otto ticks it too.
 - **One saved document plus a table of attempts.** Every answer is one write, so nothing can be half saved.
+- **No update can lose your progress.** You asked for that on 22 December 2026. Before an update writes in a new format, the app keeps a copy of the old progress on the phone. An old copy of the app that's still open can't write over a newer save. And the Publish workflow first rehearses the update in a browser, from the app that's online with progress in it, and publishes nothing if any of it is missing afterwards.
 - **A new version waits for a tap on Update, and never appears in the middle of a question.**
 - **"Stay in the browser" is allowed on the iPhone's Home Screen step, with a plain warning.** It's your data and your choice.
 - **Shown inside another page, the app says it's a preview.** A private link lets you try it before anything is public, but that page can lose your progress. So it says so first and offers no export.
