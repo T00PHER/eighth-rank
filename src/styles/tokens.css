@@ -1,0 +1,28 @@
+/* Sand, Forest and white. The same values live in src/config.ts, and a test keeps them equal. */
+:root {
+  --forest: #0f4454;
+  --sand: #cab5a7;
+  --white: #ffffff;
+  --card: #0b333f;
+  --raised: #1d4f5e;
+  /* A solid badge in this color means "this needs you". Use it for nothing else. */
+  --alert: #ffffff;
+  --board-light: #eadfd8;
+  --board-dark: #5a8897;
+
+  /* Squares of the column I haven't reached yet. */
+  --dim-light: #1a5162;
+  --dim-dark: #124757;
+
+  --ui: 'Figtree Variable', system-ui, sans-serif;
+  --page: 'Literata Variable', Georgia, serif;
+
+  --round-l: 24px;
+  --round-m: 16px;
+  --round-s: 10px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}

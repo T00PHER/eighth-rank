@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+public/engine
+public/licenses.txt
+# Exported progress. It belongs to the learner, not in the code.
+eighth-rank-*.json
+.cache
+test-results
+playwright-report
+*.local
+.DS_Store

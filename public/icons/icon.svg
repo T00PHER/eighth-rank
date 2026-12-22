@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <clipPath id="tile"><rect width="48" height="48" rx="10.5"/></clipPath>
+    <clipPath id="pawn" transform="translate(24 24) scale(1.04) translate(-24 -26.35)"><path d="M24 9.2a6.9 6.9 0 1 1 0 13.8 6.9 6.9 0 0 1 0-13.8z"/><path d="M16.8 22.4h14.4c1 0 1.8.8 1.8 1.8s-.8 1.8-1.8 1.8H16.8c-1 0-1.8-.8-1.8-1.8s.8-1.8 1.8-1.8z"/><path d="M20.4 25.5h7.2c.2 4.6 1.6 8.6 4.2 12.6H16.2c2.6-4 4-8 4.2-12.6z"/><path d="M13 43.5v-2.2c0-2 1.6-3.6 3.6-3.6h14.8c2 0 3.6 1.6 3.6 3.6v2.2z"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="#CAB5A7" d="M0 0h24v48H0z"/>
+    <path fill="#0F4454" d="M24 0h24v48H24z"/>
+    <g clip-path="url(#pawn)">
+      <path fill="#0F4454" d="M0 0h24v48H0z"/>
+      <path fill="#FFFFFF" d="M24 0h24v48H24z"/>
+    </g>
+  </g>
+</svg>

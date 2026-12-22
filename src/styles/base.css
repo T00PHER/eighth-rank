@@ -1,0 +1,198 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--forest);
+  color: var(--white);
+  font-family: var(--ui);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  /* Two quick taps on the board don't zoom the page. */
+  touch-action: manipulation;
+}
+
+body {
+  margin: 0;
+  background: var(--forest);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 22px 14px;
+  border-radius: 18px;
+  background: var(--sand);
+  color: var(--card);
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-decoration: none;
+  /* The chunky lower edge. It goes when the button is pressed. */
+  box-shadow: inset 0 -5px 0 rgb(11 51 63 / 0.28);
+}
+
+.btn:active:not(:disabled) {
+  padding-top: 13px;
+  padding-bottom: 11px;
+  box-shadow: inset 0 -2px 0 rgb(11 51 63 / 0.28);
+}
+
+.btn:disabled {
+  background: var(--raised);
+  color: var(--sand);
+  box-shadow: none;
+  cursor: default;
+  padding-bottom: 10px;
+}
+
+.btn.small {
+  min-height: 46px;
+  padding: 8px 18px 11px;
+  border-radius: 14px;
+  font-size: 16px;
+  box-shadow: inset 0 -4px 0 rgb(11 51 63 / 0.28);
+}
+
+.btn.quiet {
+  background: var(--raised);
+  color: var(--white);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.22);
+}
+
+.link {
+  color: var(--sand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--white);
+}
+
+/* ---------- Bars ---------- */
+
+.bar {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(202 181 167 / 0.22);
+  overflow: hidden;
+}
+
+.bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--sand);
+}
+
+/* ---------- The badge that means "this needs you" ---------- */
+
+.needs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--alert);
+  color: var(--card);
+  font-size: 14px;
+  font-weight: 700;
+}
