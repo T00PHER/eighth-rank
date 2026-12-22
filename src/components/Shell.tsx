@@ -1,5 +1,5 @@
 /** The frame of the five tabs: the page, the big button that says what's next, and the tabs under it. */
-import type { ReactNode } from 'react'
+import { createContext, useEffect, useState, type ReactNode } from 'react'
 import { isOpen, type Door } from '../lib/gate'
 import { useApp } from '../lib/store'
 import { nextUp } from '../lib/today'
@@ -15,6 +15,9 @@ const TABS = [
   { to: 'progress', name: 'Progress', Icon: ProgressIcon },
 ] as const
 
+/** Says why a locked tab or card doesn't open. */
+export const LockedNote = createContext(() => {})
+
 type Props = {
   at: Door['to']
   title?: string
@@ -28,6 +31,13 @@ export function Shell({ at, title, main, children }: Props) {
   const up = nextUp(s)
   const press = main?.press ?? (() => go(up.door))
   useEnter(press)
+  const [note, setNote] = useState(0)
+  useEffect(() => {
+    if (!note) return
+    const id = setTimeout(() => setNote(0), 3500)
+    return () => clearTimeout(id)
+  }, [note])
+  const locked = () => setNote((n) => n + 1)
   return (
     <div className="shell">
       <main className="shell-page" data-screen={at}>
@@ -36,9 +46,12 @@ export function Shell({ at, title, main, children }: Props) {
             <h1>{title}</h1>
           </header>
         )}
-        {children}
+        <LockedNote value={locked}>{children}</LockedNote>
       </main>
       <div className="dock">
+        <p className="dock-note" role="status">
+          {note > 0 && 'That opens after the placement test.'}
+        </p>
         <button className="btn" onClick={press} data-main>
           {main?.label ?? up.label}
         </button>
@@ -57,9 +70,12 @@ export function Shell({ at, title, main, children }: Props) {
                 onClick={(e) => {
                   e.preventDefault()
                   if (open) go(door)
+                  else locked()
                 }}
               >
-                <Icon />
+                <span className="tab-icon">
+                  <Icon />
+                </span>
                 <span>{name}</span>
               </a>
             )

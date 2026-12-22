@@ -4,14 +4,15 @@ import { makeBook } from '../../scripts/opponent/book'
 import { readGame } from '../../scripts/opponent/games'
 import { LEVELS, PRIOR } from '../../scripts/opponent/prior'
 import { OPPONENT } from '../../src/config'
-import { Chess, toUci, type Move, type Square } from '../../src/lib/chess'
-import { dice, leaveGame, levelAfter, levelNow, playMove, resign, sideNext, startGame, tableOf } from '../../src/lib/game'
+import { boardOf, Chess, toUci, type Move, type Square } from '../../src/lib/chess'
+import { dice, leaveGame, levelAfter, levelNow, piecesAfter, playMove, resign, sideNext, startGame, tableOf } from '../../src/lib/game'
 import { allowed, isOpen } from '../../src/lib/gate'
-import { attackersOf, cell, codeOf, loose, moved, nameOf, read, wins } from '../../src/lib/opponent/board'
+import { attackersOf, cell, codeOf, loose, moved, nameOf, read, wins, write } from '../../src/lib/opponent/board'
 import { FEATURES, look, SPOTS, type Feature, type Look, type SurveyLine } from '../../src/lib/opponent/features'
 import { blend, bookKey, chancesOf, fromBook, pick, weightsAt, type Book, type Model } from '../../src/lib/opponent/model'
 import { Survey } from '../../src/lib/opponent/survey'
 import { planToday } from '../../src/lib/today'
+import { withGames } from '../e2e/states'
 import { at, FEN, placed, rng } from './helpers'
 
 const SQUARES = Array.from({ length: 64 }, (_, i) => nameOf(i) as Square)
@@ -78,7 +79,7 @@ describe('the opponent’s quick board', () => {
       const cells = read(fen)
       for (const m of new Chess(fen).moves({ verbose: true })) {
         if (m.isEnPassant() || m.isKingsideCastle() || m.isQueensideCastle() || m.promotion) special++
-        if (moved(cells, toUci(m)).join() !== read(m.after).join()) wrong.push(`${fen} ${m.san}`)
+        if (write(moved(cells, toUci(m))) !== boardOf(m.after)) wrong.push(`${fen} ${m.san}`)
       }
     }
     expect(wrong).toEqual([])
@@ -303,6 +304,16 @@ describe('a game against the opponent', () => {
     expect(stale.p.game!.over).toMatchObject({ how: 'stalemate', result: 'draw' })
     expect(tableOf({ side: 'w', moves: [] }).end).toBeNull()
   })
+  it('draws the last position of a past game', () => {
+    for (const g of withGames(placed()).p.games) {
+      const { fen, end } = tableOf(g)
+      expect(piecesAfter(g.moves)).toBe(boardOf(fen))
+      // These games also stand in for real ones in the browser tests, so they have to end the way they say.
+      expect(end?.how ?? 'resigned').toBe(g.how)
+      if (end) expect(end.result).toBe(g.result)
+    }
+  })
+
   it('takes turns with the colors, or keeps the one I picked', () => {
     const s = playing('')
     s.p.opponent.color = 'turns'

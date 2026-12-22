@@ -52,6 +52,38 @@
   color: var(--white);
 }
 
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 60px;
+  height: 32px;
+  border-radius: 999px;
+}
+
+.tabs a.on .tab-icon {
+  background: var(--raised);
+}
+
+/* Shown for a moment after a tap on something that's still locked. */
+.dock-note {
+  width: fit-content;
+  max-width: 688px;
+  margin: 0 auto 10px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--card);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Still there while it's empty, or a screen reader would miss the first note. */
+.dock-note:empty {
+  margin-bottom: 0;
+  padding: 0;
+}
+
 .tabs a[aria-disabled] {
   opacity: 0.45;
 }
@@ -132,52 +164,93 @@
   opacity: 0.5;
 }
 
-.cards {
-  display: flex;
+/* One page from top to bottom, and every card on it is one big thing to tap. */
+.home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin: 0 -16px;
-  padding: 0 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 16px;
-  scrollbar-width: none;
 }
 
-.cards::-webkit-scrollbar {
-  display: none;
+.home > * {
+  grid-column: 1 / -1;
+}
+
+.home > .door-card {
+  grid-column: auto;
+}
+
+.home-later {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 2px -2px;
+  color: var(--sand);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .card {
-  display: flex;
+  display: grid;
+  align-content: start;
+  width: 100%;
   overflow: hidden;
   border-radius: var(--round-l);
   background: var(--card);
 }
 
-.cards .card {
-  flex: 0 0 min(88%, 350px);
-  min-height: 312px;
-  scroll-snap-align: start;
+.card[aria-disabled] > * {
+  opacity: 0.5;
+}
+
+/* A finger gets an answer from the whole card, and so does the pointer on the Mac. */
+.card:is(button):not([aria-disabled]):active,
+.lead:active,
+.today-list button:enabled:active,
+.door:enabled:active,
+.themes button:enabled:active {
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .card:is(button):not([aria-disabled]):hover,
+  .door:enabled:hover {
+    background: color-mix(in srgb, var(--card), var(--raised) 45%);
+  }
+}
+
+.card-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 12px 18px;
+}
+
+.card-line > b,
+.card-line > h2 {
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.card-line > small {
+  margin-left: auto;
+  color: var(--sand);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-line > svg {
+  flex: none;
+  color: var(--sand);
 }
 
 .card-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding: 18px 18px 18px;
+  display: grid;
+  gap: 2px;
+  padding: 14px 18px 17px;
 }
 
-.card h2 {
-  margin: 4px 0 6px;
-  font-size: 24px;
-}
-
-.card-small {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.card-body > small,
+.lead-text > small {
   color: var(--sand);
   font-size: 14px;
   font-weight: 600;
@@ -188,26 +261,162 @@
   font-size: 15px;
 }
 
-.card-foot {
+/* ---------- Home: the placement test ---------- */
+
+.test-board {
   display: grid;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 14px;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.test-board .cell {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.test-card .card-body > b {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.test-card .card-body > span {
+  color: var(--sand);
+  font-size: 15.5px;
+}
+
+/* ---------- Home: today ---------- */
+
+.today-card > .card-line > small {
+  margin-left: 0;
+}
+
+.today-squares {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.today-squares i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--raised);
+}
+
+.today-squares i.done {
+  background: var(--sand);
+}
+
+.lead {
+  display: grid;
+  grid-template-columns: clamp(92px, 32vw - 8px, 132px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 0 16px 16px;
+}
+
+.lead > .picture {
+  border-radius: var(--round-m);
+}
+
+.lead-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lead-text > small .needs {
+  margin-left: 8px;
+}
+
+.lead-text > b {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.lead-text > span:not(.stage-steps) {
+  color: var(--sand);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.stage-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.stage-steps > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--sand);
+  font-size: clamp(10.5px, 2.9vw, 11.5px);
+  font-weight: 600;
+}
+
+.stage-steps i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--raised);
+}
+
+.stage-steps .done i {
+  background: var(--sand);
+  color: var(--card);
+}
+
+.stage-steps .here {
+  color: var(--white);
+}
+
+.stage-steps .here i {
+  outline: 2.500px solid var(--sand);
+  outline-offset: 2px;
+}
+
+.stage-steps .ahead {
+  opacity: 0.75;
+}
+
+/* On the narrowest phones only the stage I'm at has room for its name. */
+@media (max-width: 359px) {
+  .stage-steps > span:not(.here) {
+    font-size: 0;
+  }
+
+  .stage-steps .here {
+    white-space: nowrap;
+  }
 }
 
 .today-list {
-  display: grid;
-  gap: 2px;
-  margin-top: 8px;
+  padding: 0 16px 8px;
+}
+
+.today-list li {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--raised);
 }
 
 .today-list button {
   display: grid;
-  grid-template-columns: 26px 1fr auto;
+  flex: 1;
+  grid-template-columns: 44px 1fr auto;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
   font-size: 15.5px;
   font-weight: 600;
   line-height: 1.25;
@@ -230,9 +439,28 @@
   font-weight: 500;
 }
 
+.today-out {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  color: var(--sand);
+}
+
+.today-list .picture {
+  border-radius: 9px;
+}
+
+.today-list .did .picture {
+  opacity: 0.5;
+}
+
 .today-tick {
   display: grid;
   place-items: center;
+  justify-self: center;
   width: 24px;
   height: 24px;
   border: 2px solid var(--sand);
@@ -248,34 +476,96 @@
   color: var(--sand);
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 12px 0 0;
+/* ---------- Home: the ways to the other tabs ---------- */
+
+.door-card > .picture {
+  width: 100%;
 }
 
-.tile {
-  padding: 11px 6px 10px;
-  border-radius: var(--round-m);
-  background: var(--card);
-  text-align: center;
+.door-card .card-body {
+  padding: 11px 16px 14px;
 }
 
-.tile dd {
-  font-size: 22px;
+.door-card .card-body > b {
+  font-size: 18px;
   font-weight: 750;
-  line-height: 1.15;
 }
 
-.tile dt {
-  color: var(--sand);
-  font-size: 12.5px;
-  font-weight: 600;
+.picture.tile {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  background: var(--board-light);
+  color: var(--card);
+}
+
+.picture.otto {
+  display: flex;
+  aspect-ratio: 2;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--raised);
+}
+
+.picture.otto .picture {
+  width: 40%;
+  border-radius: 6px;
+}
+
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 18px 18px;
+}
+
+.climb {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.climb-mark {
+  fill: none;
+  stroke: var(--sand);
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.climb-line {
+  fill: none;
+  stroke: var(--white);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.climb-fill {
+  fill: var(--raised);
+}
+
+.climb-dot {
+  fill: var(--white);
+}
+
+.climb-word {
+  fill: var(--sand);
+  font: 600 13px var(--ui);
+}
+
+.climb-now {
+  fill: var(--white);
+  font: 750 19px var(--ui);
 }
 
 .sessions {
   margin-top: 24px;
+}
+
+.card.sessions {
+  margin-top: 0;
 }
 
 .sessions h2,
@@ -287,10 +577,15 @@
 .sessions li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   padding: 11px 0;
   border-top: 1px solid var(--raised);
+}
+
+.sessions .picture {
+  flex: none;
+  width: 60px;
+  border-radius: 7px;
 }
 
 .sessions li:first-child {
@@ -311,12 +606,35 @@
 
 .session-score {
   flex: none;
+  margin-left: auto;
   text-align: right;
 }
 
 .session-score b {
   font-size: 18px;
   font-weight: 750;
+}
+
+/* ---------- Pictures of positions ---------- */
+
+/* On its own layer, or the arrows would show on top of the bar at the bottom. */
+.picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.picture-board {
+  position: absolute;
+  aspect-ratio: 1;
+  background: conic-gradient(var(--board-dark) 25%, var(--board-light) 0 50%, var(--board-dark) 0 75%, var(--board-light) 0) 0 0 / 25% 25%;
+}
+
+.picture-board > span {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
 }
 
 /* ---------- The column ---------- */
@@ -327,9 +645,28 @@
   flex: none;
 }
 
-.column.strip {
-  --cell: 39px;
-  width: var(--cell);
+.column.path li {
+  flex: 1;
+  height: auto;
+}
+
+.column.path ol {
+  display: flex;
+}
+
+.column.path .cell {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.column.path .column-piece {
+  width: 12.5%;
+  height: 100%;
+}
+
+.column.path .cell-number {
+  font-size: 11px;
 }
 
 .column.tall {
@@ -397,15 +734,6 @@
   font-weight: 750;
 }
 
-.column.strip .cell:not(.done, .here) .cell-number {
-  opacity: 0.75;
-}
-
-/* The card's round corner would cut this number off. */
-.column.strip li:first-child .cell-number {
-  display: none;
-}
-
 .column-piece {
   position: absolute;
   bottom: 0;
@@ -425,13 +753,6 @@
 /* The colors change while it climbs from a dark square to a light one. */
 .column-piece svg * {
   transition: fill 0.5s 0.2s;
-}
-
-.king-square {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  background: var(--board-light);
 }
 
 .column.named ol {
@@ -456,6 +777,17 @@
   align-items: center;
   gap: 5px;
   font-size: 13.5px;
+}
+
+.column-row > .picture {
+  flex: none;
+  width: calc(var(--cell) - 9px);
+  margin-left: auto;
+  border-radius: 9px;
+}
+
+.ahead .column-row > .picture {
+  opacity: 0.4;
 }
 
 main.done .column-label b {
@@ -583,11 +915,21 @@ button.column-row:hover .column-label b {
 
 .door {
   display: grid;
-  gap: 3px;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 16px;
   width: 100%;
-  padding: 16px 18px;
-  border-radius: 20px;
+  padding: 12px 18px 12px 12px;
+  border-radius: var(--round-l);
   background: var(--card);
+}
+
+.door .picture {
+  border-radius: 14px;
+}
+
+.door:disabled .picture:not(.tile) {
+  opacity: 0.5;
 }
 
 .door b {
@@ -619,11 +961,23 @@ button.column-row:hover .column-label b {
 .themes button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
   width: 100%;
-  min-height: 62px;
   padding: 10px 0;
+}
+
+.themes .picture {
+  flex: none;
+  width: 68px;
+  border-radius: 12px;
+}
+
+.themes button:disabled .picture {
+  opacity: 0.4;
+}
+
+.theme-text {
+  flex: 1;
 }
 
 .themes b {
@@ -2283,8 +2637,71 @@ main.done.with-column .done-text h1 {
     letter-spacing: -0.02em;
   }
 
+  .tab-icon,
+  .tabs a.on .tab-icon {
+    width: auto;
+    height: auto;
+    background: none;
+  }
+
+  .dock-note {
+    border-radius: 14px;
+    text-align: center;
+  }
+
   .home-top {
     grid-template-columns: 1fr auto;
+  }
+
+  /* My path on top, today under it on the left, the other tabs on the right: one MacBook screen. */
+  .home {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .home > .path-card {
+    order: -1;
+  }
+
+  .home > .today-card {
+    grid-row: 2 / span 2;
+    grid-column: 1;
+  }
+
+  .home > .rating-card {
+    grid-column: 2 / -1;
+  }
+
+  .lead {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .home:has(.test-card) > .path-card {
+    order: 0;
+  }
+
+  .home:has(.test-card) > .rating-card {
+    grid-row: 4;
+    grid-column: 1;
+  }
+
+  .home > .rating-card {
+    align-content: space-between;
+  }
+
+  .test-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .test-card .card-body {
+    padding-left: 32px;
+  }
+
+  .test-card .card-body > b {
+    font-size: 34px;
   }
 
   .home-top .wordmark {
@@ -2293,37 +2710,6 @@ main.done.with-column .done-text h1 {
 
   .home-rank {
     font-size: 22px;
-  }
-
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-  }
-
-  /* Two rows of cards, the numbers under them, all on one MacBook screen. */
-  .cards .card {
-    min-height: 304px;
-  }
-
-  .column.strip {
-    --cell: 38px;
-  }
-
-  .tiles {
-    gap: 16px;
-    margin-top: 16px;
-  }
-
-  .tile {
-    padding: 16px;
-  }
-
-  .tile dd {
-    font-size: 28px;
   }
 
   .stats {

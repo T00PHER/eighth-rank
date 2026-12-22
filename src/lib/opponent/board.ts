@@ -40,6 +40,16 @@ export function read(fen: string): Cells {
   return cells
 }
 
+/** The opposite of `read`: the first part of a FEN. */
+export function write(cells: Cells): string {
+  const rows: string[] = []
+  for (let r = 7; r >= 0; r--) {
+    const row = [...cells.slice(r * 8, r * 8 + 8)].map((p) => (p > 0 ? ORDER[p - 1].toUpperCase() : p < 0 ? ORDER[-p - 1] : '1'))
+    rows.push(row.join('').replace(/1+/g, (gap) => String(gap.length)))
+  }
+  return rows.join('/')
+}
+
 /** Plays a legal move and returns the new board. */
 export function moved(cells: Cells, uci: string): Cells {
   const next = cells.slice()

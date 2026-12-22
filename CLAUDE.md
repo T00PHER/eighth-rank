@@ -41,7 +41,7 @@ Browser tests need a browser once: `npx playwright install chromium`.
 
 ## Where things are
 
-- `src/content/catalog.ts`: every lesson by name. `src/content/lessons/`: the lessons. `src/content/replies/`: what each wrong move costs, made by `npm run replies`.
+- `src/content/catalog.ts`: every lesson by name. `src/content/lessons/`: the lessons. `src/content/replies/`: what each wrong move costs, made by `npm run replies`. `src/content/pictures.ts`: the picture of each lesson and theme, always a board from a lesson's reading.
 - `src/lib/`: the rules, with no screens in them. `gate`, `questions`, `sets` (practice), `placement`, `rating`, `path` (ranks and what's next), `exam`, `refresher`, `today`, `streak`, `explain` (the coach's computed sentences), `store` (saving), `backup`.
 - `src/lib/opponent/`: Otto. `features` describes a move the way a person sees it, `model` turns that into chances for a level, `otto` picks.
 - `src/screens/`, `src/components/`: what's on the screen.
@@ -60,6 +60,8 @@ Browser tests need a browser once: `npx playwright install chromium`.
 - iOS tells a page shorter than the screen that the screen is one status bar shorter. The `min-height` on `html` in `base.css` prevents it.
 - The board hears a finger and a mouse in different ways. Browser tests tap with `hit` from `tests/e2e/driver.ts`, which sends real touches on the iPhone, so don't use `click()` there.
 - Browser tests turn animations off, except in `board.spec.ts`. While a piece slides, react-chessboard still holds it on the square it left.
+- A small `Picture` is its own layer (`isolation: isolate`). Without that its arrows paint over the big button and the tabs while the page scrolls.
+- An unlocked exam stays unlocked when the rating dips. Ask `isOpen` before writing "opens at 1000".
 
 ## Finished so far
 

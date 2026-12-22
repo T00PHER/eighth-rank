@@ -4,7 +4,7 @@ import { lessonEntry } from '../content/catalog'
 import { dayOf } from './dates'
 import { owedSkill } from './exam'
 import { currentStage, isOpen, STAGES, type Door, type Stage } from './gate'
-import { columnDone, currentColumn, dueReviews, nextLesson, rankInfo, refresherDue, skillName } from './path'
+import { columnDone, currentColumn, dueReviews, nextLesson, refresherDue, skillName } from './path'
 import { peekLesson, type State, type Today } from './progress'
 
 export type NextUp = { label: string; door: Door; what: string }
@@ -104,17 +104,4 @@ export function todayDoor(s: State, t: Today['plan'][number]): Door {
   if (t.kind === 'refresher') return { to: 'refresher' }
   if (t.kind === 'exam') return { to: 'exam', rank: s.p.rank }
   return { to: 'weak' }
-}
-
-export function todayText(t: Today['plan'][number], s: State): string {
-  if (t.kind === 'stage') {
-    const [id, stage] = t.id.split(':')
-    const { title } = lessonEntry(id)
-    return { reading: `Read “${title}”`, questions: 'Answer its five questions', guided: 'Play the guided lesson', practice: 'Practice it' }[stage as Stage]
-  }
-  if (t.kind === 'review') return 'Review missed puzzles'
-  if (t.kind === 'refresher') return 'Refresh a shaky skill'
-  if (t.kind === 'exam') return `Take the ${rankInfo(s.p.rank).name} promotion exam`
-  if (t.kind === 'weak') return 'Ten puzzles in your weakest skills'
-  return 'Play a real game, 10 minutes or longer'
 }

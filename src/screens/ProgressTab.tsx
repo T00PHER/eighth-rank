@@ -5,6 +5,7 @@ import { CheckIcon } from '../components/icons'
 import { Badge } from '../components/Piece'
 import { RatingChart } from '../components/RatingChart'
 import { Shell } from '../components/Shell'
+import { dayOf, sayDay } from '../lib/dates'
 import { enterUsChess, examMark, nextRank, rankIndex } from '../lib/path'
 import { peekLesson, type State } from '../lib/progress'
 import { change, useApp } from '../lib/store'
@@ -41,6 +42,8 @@ export function ProgressTab() {
           {p.ratings.early && <p className="card-text">Early estimates from the placement test. They settle as you solve puzzles.</p>}
           <SkillBars values={Object.fromEntries(SKILLS.map((k) => [k.id, p.ratings.skills[k.id].r]))} mark={next && p.rank !== 'queen' ? { at: mark, name: next.name } : undefined} />
         </section>
+
+        {p.sessions.length > 0 && <Sessions s={s} />}
 
         <section className="card flat" aria-label="Lessons finished">
           <h2>Lessons finished</h2>
@@ -89,6 +92,34 @@ export function ProgressTab() {
         </section>
       </div>
     </Shell>
+  )
+}
+
+function Sessions({ s }: { s: State }) {
+  const today = dayOf(new Date())
+  return (
+    <section className="card flat sessions" aria-label="Recent sessions">
+      <h2>Recent sessions</h2>
+      <ul>
+        {s.p.sessions
+          .slice(-6)
+          .reverse()
+          .map((x) => (
+            <li key={x.at + x.title}>
+              <span>
+                <b>{x.title}</b>
+                <small>{sayDay(x.day, today)}</small>
+              </span>
+              <span className="session-score num">
+                <b>{Math.round((100 * x.right) / Math.max(1, x.total))}%</b>
+                <small>
+                  {x.right} of {x.total}
+                </small>
+              </span>
+            </li>
+          ))}
+      </ul>
+    </section>
   )
 }
 

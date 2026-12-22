@@ -6,6 +6,7 @@
 > - **22 December 2026, an opponent:** "I also want you to put an AI inside of this app that will play me as an opponent. and will play like a normal person at the same level that I am." This adds a fifth tab, Play. It replaces the sentence near the end that leaves out playing against the computer, and "the four tabs" now means five.
 > - **22 December 2026, the placement test:** "I want a screen between the last move and the next lesson. I should do my last move then it should give me a check or something, then you can press a button that says next or something." Every puzzle now ends with a check or the answer, and a Next button. It replaces "no right or wrong until the end" below.
 > - **22 December 2026, updates:** "make sure that when you update I don't lose my progress". Every update is now rehearsed with progress in the app before it's published.
+> - **22 December 2026, Home:** "the home screen is not that easy to navigate I also want more visuals". Home is now one page from top to bottom: the next step with its picture, then a picture for each of the other tabs. It replaces the row that scrolls sideways and the number tiles under "Look and feel". Recent sessions moved to Progress.
 > - **22 December 2026, public code:** my chess.com ratings and number of games are taken out of this file, because this repository can be read by anyone.
 
 Build me a personal chess trainer that runs on my iPhone and my MacBook. The working title is **Eighth Rank**, after the row where a pawn promotes.

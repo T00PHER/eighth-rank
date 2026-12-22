@@ -62,7 +62,7 @@ npm run coach -- <id>                      # prints what the coach says after ev
 
 Read the coach's lines yourself. The computed ones are right about the board but can miss the point of the lesson. Write your own text for the mistakes a player at this level really makes.
 
-Set `written: true` in the catalog when the file exists.
+Set `written: true` in the catalog when the file exists. Then give the lesson and each new practice theme a picture in `src/content/pictures.ts`: a board from the reading, cut to the part where it happens. `npm test` fails without one.
 
 ## 5. Prove it
 

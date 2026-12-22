@@ -5,10 +5,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { CHECKPOINT, KING_US_CHESS_RATING, type RankId } from '../config'
 import { isOpen, type Door } from '../lib/gate'
-import { columnSquares, currentColumn, examMark, lessonNumber, nextRank, type Square } from '../lib/path'
+import { columnSquares, examMark, lessonNumber, nextRank, type Square } from '../lib/path'
 import { useApp } from '../lib/store'
 import { go } from '../router'
+import { LESSON_PICTURES } from '../content/pictures'
 import { CheckIcon, LockIcon } from './icons'
+import { Picture } from './Picture'
 import { Piece } from './Piece'
 
 /** Where my piece was last drawn, so it climbs from there the next time it's on screen. */
@@ -17,8 +19,8 @@ const lastRow = new Map<string, number>()
 type Props = {
   rank: RankId
   column: number
-  /** strip: squares only. tall: bigger squares. named: every square with its lesson. */
-  size: 'strip' | 'tall' | 'named'
+  /** path: lying down, left to right. tall: standing. named: standing, every square with its lesson. */
+  size: 'path' | 'tall' | 'named'
   /** Starts the climb from this row, after a finished lesson. */
   fromRow?: number
 }
@@ -44,12 +46,12 @@ export function Column({ rank, column, size, fromRow }: Props) {
   return (
     <div className={`column ${size}`} data-rank={rank} data-here={here}>
       <ol>
-        {[...squares].reverse().map((q) => (
-          <Row key={q.row} q={q} rank={rank} column={column} named={size === 'named'} />
+        {(size === 'path' ? squares : [...squares].reverse()).map((q) => (
+          <Row key={q.row} q={q} rank={rank} column={column} size={size} />
         ))}
       </ol>
       {here >= 0 && (
-        <span className="column-piece" style={{ transform: `translateY(${-100 * row}%)` }}>
+        <span className="column-piece" style={{ transform: size === 'path' ? `translateX(${100 * row}%)` : `translateY(${-100 * row}%)` }}>
           {/* White on the dark squares, Forest on the light ones, so it always stands out. */}
           <Piece rank={rank} size="84%" tone={row % 2 ? 'forest' : 'white'} />
         </span>
@@ -58,8 +60,9 @@ export function Column({ rank, column, size, fromRow }: Props) {
   )
 }
 
-function Row({ q, rank, column, named }: { q: Square; rank: RankId; column: number; named: boolean }) {
+function Row({ q, rank, column, size }: { q: Square; rank: RankId; column: number; size: Props['size'] }) {
   const s = useApp()
+  const named = size === 'named'
   const next = nextRank(rank)
   const door: Door | null = q.lesson
     ? { to: 'lesson', id: q.lesson.id }
@@ -76,10 +79,11 @@ function Row({ q, rank, column, named }: { q: Square; rank: RankId; column: numb
         {q.top && q.top !== 'checkpoint' && next && q.state === 'ahead' && (
           <Piece rank={next.id} size="78%" tone="ghost" className="cell-ghost" />
         )}
-        {named && q.state === 'done' && <CheckIcon size={22} />}
+        {size !== 'tall' && q.state === 'done' && <CheckIcon size={22} />}
         {named && q.top === 'checkpoint' && q.state !== 'done' && <span className="cell-ten num">{CHECKPOINT.puzzles}</span>}
       </span>
       {named && <Label q={q} rank={rank} open={open} />}
+      {named && q.lesson && LESSON_PICTURES[q.lesson.id] && <Picture view={LESSON_PICTURES[q.lesson.id]} />}
     </>
   )
   return (
@@ -122,10 +126,10 @@ function Label({ q, rank, open }: { q: Square; rank: RankId; open: boolean }) {
             ? `Passed. You became a ${next!.name}.`
             : rank !== p.rank
               ? `Opens at ${examMark(rank)}`
-              : left > 0
-                ? `Opens at ${examMark(rank)}: ${left} point${left === 1 ? '' : 's'} to go`
-                : open
-                  ? 'Open'
+              : open
+                ? 'Open'
+                : left > 0
+                  ? `Opens at ${examMark(rank)}: ${left} point${left === 1 ? '' : 's'} to go`
                   : 'Rating reached. Finish the lessons.'}
         </small>
       </span>
@@ -152,17 +156,3 @@ function Label({ q, rank, open }: { q: Square; rank: RankId; open: boolean }) {
     </span>
   )
 }
-
-/** The column I'm on now. */
-export function MyColumn({ size }: { size: Props['size'] }) {
-  const { p } = useApp()
-  if (p.rank === 'king') return <KingSquare />
-  return <Column rank={p.rank} column={currentColumn(p)} size={size} />
-}
-
-/** King is open-ended, so there's nothing left to climb. */
-const KingSquare = () => (
-  <div className="column strip king-square">
-    <Piece rank="king" size="100%" />
-  </div>
-)

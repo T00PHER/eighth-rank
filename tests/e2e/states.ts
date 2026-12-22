@@ -302,7 +302,13 @@ export function busy(s: State) {
   return s
 }
 
-const game = (n: number, side: 'w' | 'b', level: number, result: PastGame['result'], how: PastGame['how'], length: number): PastGame => ({
+/** Moves as people write them, turned into the app's own. An illegal one throws. */
+const uciOf = (moves: string) => {
+  const chess = new Chess()
+  return moves.split(' ').map((m) => toUci(chess.move(m)))
+}
+
+const game = (n: number, side: 'w' | 'b', level: number, result: PastGame['result'], how: PastGame['how'], moves: string): PastGame => ({
   id: `past${n}`,
   at: iso(n),
   day: addDays(dayOf(now()), -n),
@@ -310,17 +316,17 @@ const game = (n: number, side: 'w' | 'b', level: number, result: PastGame['resul
   level,
   result,
   how,
-  moves: Array.from({ length }, () => 'e2e4'),
+  moves: uciOf(moves),
 })
 
-/** A few games against Otto. */
+/** A few games against Otto. A test checks that each one is legal and ends the way it says. */
 export function withGames(s: State) {
   s.p.games = [
-    game(6, 'w', 1042, 'loss', 'checkmate', 58),
-    game(5, 'b', 952, 'win', 'checkmate', 71),
-    game(4, 'w', 1032, 'loss', 'resigned', 49),
-    game(2, 'b', 962, 'win', 'checkmate', 63),
-    game(1, 'w', 1022, 'draw', 'stalemate', 104),
+    game(6, 'w', 1042, 'loss', 'checkmate', 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#'),
+    game(5, 'b', 952, 'win', 'checkmate', 'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 Nc6 Bf4 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#'),
+    game(4, 'w', 1032, 'loss', 'resigned', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nb4 a3 Nxc2+ Kd1 Nxa1 Nxd5 Kd6'),
+    game(2, 'b', 962, 'win', 'checkmate', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#'),
+    game(1, 'w', 1022, 'draw', 'stalemate', 'e3 a5 Qh5 Ra6 Qxa5 h5 h4 Rah6 Qxc7 f6 Qxd7+ Kf7 Qxb7 Qd3 Qxb8 Qh7 Qxc8 Kg6 Qe6'),
   ]
   s.p.opponent.level = 1022
   return s
@@ -328,8 +334,7 @@ export function withGames(s: State) {
 
 /** A game on the board, after these moves. */
 export function inGame(s: State, moves: string, side: 'w' | 'b' = 'w') {
-  const chess = new Chess()
-  s.p.game = { id: 'now', startedAt: iso(), side, level: 1042, moves: moves.split(' ').map((m) => toUci(chess.move(m))) }
+  s.p.game = { id: 'now', startedAt: iso(), side, level: 1042, moves: uciOf(moves) }
   return s
 }
 

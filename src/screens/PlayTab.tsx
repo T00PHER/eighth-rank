@@ -1,13 +1,14 @@
 /** The Play tab: Otto, the side I want, and the games so far. */
 import { OPPONENT } from '../config'
+import { Bar } from '../components/Bar'
 import { Face } from '../components/Face'
+import { Picture } from '../components/Picture'
 import { Shell } from '../components/Shell'
 import { dayOf, sayDay } from '../lib/dates'
-import { endWords, levelNow, scoreOf, sideNext, startGame } from '../lib/game'
+import { endWords, levelNow, piecesAfter, scoreOf, sideNext, startGame } from '../lib/game'
 import type { Opponent, PastGame, Progress } from '../lib/progress'
 import { change, useApp } from '../lib/store'
 import { go } from '../router'
-import { Bar } from './Home'
 
 const { name, window } = OPPONENT
 const COLORS: { id: Opponent['color']; name: string }[] = [
@@ -33,6 +34,12 @@ export function record(games: PastGame[]) {
   const draws = drawn ? `, with ${drawn} draw${drawn === 1 ? '' : 's'}` : ''
   const text = last.length === 1 ? (won ? 'You won your first game' : drawn ? 'Your first game was a draw' : `${name} won your first game`) : `You’ve won ${won} of your last ${last.length}${draws}`
   return { text, share: (won + drawn / 2) / last.length }
+}
+
+/** The same in a few words, for Home. */
+export function recordShort(games: PastGame[]) {
+  const last = games.slice(-window)
+  return `Won ${scoreOf(last).won} of your last ${last.length}`
 }
 
 export function PlayTab() {
@@ -98,6 +105,7 @@ function Past({ games }: { games: PastGame[] }) {
           .reverse()
           .map((g) => (
             <li key={g.id}>
+              <Picture view={{ fen: piecesAfter(g.moves), side: g.side }} />
               <span>
                 <b>
                   {RESULTS[g.result]} as {g.side === 'w' ? 'White' : 'Black'}

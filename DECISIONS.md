@@ -9,7 +9,13 @@ Choices made without asking, each with the reason. Where one differs from `SPEC.
 - **The board's dark squares are a lighter tint of Forest.** Black pieces on pure Forest have a contrast of only 1.98 to 1, so they nearly vanish.
 - **The icon is your two-tone picture with a pawn on it.** It's ours, and it matches the app.
 - **The board shrinks after a miss on the iPhone.** That makes room for the paragraph from the reading without scrolling.
-- **Four Home cards form a 2 by 2 grid on the Mac.** A sideways row only makes sense under a thumb.
+- **Home is one page from top to bottom, with nothing to swipe sideways.** You found it hard to get around, and the sideways row hid Today, the puzzles and Otto. Every card is now one big thing to tap, and starts with the name of the tab it opens.
+- **There's one big button on Home.** The cards had their own, which did the same as the one at the bottom.
+- **Locked tabs and cards say when they open.** Before the placement test, four of the five tabs did nothing when you tapped them.
+- **Every lesson and theme has a picture, and it's always a board from a lesson.** Decoration made up from memory would break the rule for positions. A test compares each picture with its lesson.
+- **Recent sessions moved to Progress.** Home is for what's next.
+- **An open exam has one white badge on Home.** It stands on the exam when that's next, and on your path while a review comes first.
+- **On the Mac your path stands on top of Home.** It's the widest thing there, and everything still fits on one screen.
 - **Our own straight arrows on the board.** The built-in ones bend for knight moves, which hides the line a beginner needs to see.
 - **My piece is white on dark squares and Forest on light ones.** A white pawn on a light square all but disappears.
 - **In practice, the top bar shows my last ten tries instead of the stage.** They decide when the lesson is done.

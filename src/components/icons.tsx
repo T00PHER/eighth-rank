@@ -90,14 +90,50 @@ export const FlameIcon = ({ size = 22 }: P) => (
     />
   </svg>
 )
+/** A streak freeze: a snowflake. */
 export const FreezeIcon = (p: P) => (
   <Icon {...p}>
-    <path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9" />
+    {[0, 60, 120].map((turn) => (
+      <path key={turn} d="M12 2v20M9 4.300l3 3 3-3M9 19.700l3-3 3 3" transform={`rotate(${turn} 12 12)`} strokeWidth="1.900" />
+    ))}
   </Icon>
 )
 export const GearIcon = (p: P) => (
   <Icon {...p}>
-    <circle cx="12" cy="12" r="3.200" />
-    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200" />
+    <circle cx="12" cy="12" r="6.400" />
+    <circle cx="12" cy="12" r="2" />
+    <path
+      d="M12 3.400v1.400M12 19.200v1.400M3.400 12h1.400M19.200 12h1.400M5.920 5.920l.99.99M17.090 17.090l.99.99M18.080 5.920l-.99.99M6.910 17.090l-.99.99"
+      strokeWidth="3.600"
+      strokeLinecap="butt"
+    />
+  </Icon>
+)
+/** The four stages of a lesson. */
+export const ReadIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 6.500C10 5 7.300 4.500 4 4.500v13.500c3.300 0 6 .5 8 2 2-1.500 4.700-2 8-2V4.500c-3.300 0-6 .5-8 2zM12 6.500V20" />
+  </Icon>
+)
+export const AskIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M7.800 8.400a4.200 4.200 0 1 1 6.300 3.600c-1.300.8-2.100 1.600-2.100 3M12 19.300v.1" strokeWidth="2.600" />
+  </Icon>
+)
+export const CoachIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M6 4.500h12a2.500 2.500 0 0 1 2.500 2.500v6.500A2.500 2.500 0 0 1 18 16h-5.500L8 20v-4H6a2.500 2.500 0 0 1-2.500-2.500V7A2.500 2.500 0 0 1 6 4.500zM8 10.300h.1M12 10.300h.1M16 10.300h.1" />
+  </Icon>
+)
+export const AimIcon = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.300" />
+    <circle cx="12" cy="12" r="3.600" />
+  </Icon>
+)
+/** This leads somewhere. */
+export const MoreIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M9.500 5.500L16 12l-6.500 6.500" />
   </Icon>
 )

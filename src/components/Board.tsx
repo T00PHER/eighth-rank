@@ -48,7 +48,7 @@ function Glyph({ mark }: { mark: Mark }) {
  * Straight arrows, on a board eight units wide. The library bends a knight's arrow into an L, and
  * the L often runs straight through a piece that has nothing to do with it.
  */
-function Arrows({ list, side }: { list: string[]; side: Side }) {
+export function Arrows({ list, side }: { list: string[]; side: Side }) {
   const middle = (sq: string) => {
     const x = sq.charCodeAt(0) - 97
     const y = 8 - Number(sq[1])

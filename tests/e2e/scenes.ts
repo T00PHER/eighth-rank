@@ -1,6 +1,7 @@
 /** Every screen worth looking at, each with the saved state that leads to it. */
 import type { Page } from '@playwright/test'
 import { attackedSquares, Chess, toUci, type Square } from '../../src/lib/chess'
+import { dayOf } from '../../src/lib/dates'
 import { resign } from '../../src/lib/game'
 import { lessonOf, type DrillItem, type State } from '../../src/lib/progress'
 import {
@@ -102,6 +103,11 @@ async function testScenes(): Promise<Scene[]> {
   board.move({ from: item.moves[0].slice(0, 2), to: item.moves[0].slice(2, 4), promotion: item.moves[0][4] })
   const wrong = board.moves({ verbose: true }).find((m) => m.san.endsWith('+') && toUci(m) !== item.moves[1]) ?? board.moves({ verbose: true })[0]
   Object.assign(missed.p.sets['practice:p5'].run, { phase: 'wrong', misses: 1, last: { move: toUci(wrong) } })
+  // The exam is open, but a review comes first and the rating has dipped below the mark again.
+  const later = examReady()
+  later.p.ratings.overall.r = 988
+  later.p.reviews = [{ item: THREATENED, step: 0, due: dayOf(new Date()) }]
+  withToday(later)
   return [
     { name: 'practice-puzzle', state: await inMates(true, false, true, true), hash: mates, sizes: both },
     { name: 'practice-solved', state: solved, hash: mates },
@@ -118,6 +124,8 @@ async function testScenes(): Promise<Scene[]> {
     { name: 'placement-result', state: await placementResult(), hash: '#/placement', sizes: both },
     { name: 'placement-result-full', state: await placementResult(), hash: '#/placement', full: true },
     { name: 'exam-home', state: withToday(examReady()), hash: '#/', sizes: both },
+    { name: 'exam-later', state: later, hash: '#/', sizes: both },
+    { name: 'exam-owed', state: withToday(await examOver(false)), hash: '#/', sizes: both },
     { name: 'exam-start', state: examReady(), hash: '#/exam/pawn', sizes: both },
     { name: 'exam-question', state: await inExam([true, true]), hash: '#/exam/pawn', sizes: both },
     { name: 'exam-puzzle', state: await inExam([true, true, true, false, true], [true, true, false]), hash: '#/exam/pawn', wait: 1200 },
@@ -135,6 +143,10 @@ export async function scenes(): Promise<Scene[]> {
   const p3 = await lessonFile('p3')
   const at = (hash: string) => `#/lesson/${hash}`
   const midway = () => withToday(withGames(readingDone(busy(upTo('p3')), p3)))
+  const back = midway()
+  back.p.reviews = [{ item: THREATENED, step: 0, due: dayOf(new Date()) }]
+  const done = midway()
+  done.p.today!.done = done.p.today!.plan.map((t) => t.id)
   const middle = 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 O-O d6 h3 O-O Nc3 h6 a3 a6 Re1 Be6 Bxe6 fxe6 Be3 Bxe3 Rxe3 Qe8'
   const mated = 'e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#'
   const over = (moves: string, side: 'w' | 'b', result: 'win' | 'loss') => {
@@ -148,7 +160,12 @@ export async function scenes(): Promise<Scene[]> {
     { name: 'home-new', state: brandNew(), hash: '#/', sizes: both },
     { name: 'home-placed', state: withToday(placed()), hash: '#/', sizes: both },
     { name: 'home-midway', state: midway(), hash: '#/', sizes: both },
-    { name: 'home-cards', state: midway(), hash: '#/', act: (page) => page.locator('.cards').evaluate((c) => c.scrollTo(720, 0)) },
+    { name: 'home-start', state: await inPlacement(0).then((s) => ((s.p.placement!.phase = 'intro'), s)), hash: '#/', sizes: both },
+    { name: 'home-test', state: await inPlacement(9), hash: '#/', sizes: both },
+    { name: 'home-locked', state: await inPlacement(9), hash: '#/', act: (page) => page.locator('.tabs a').nth(2).click({ force: true }) },
+    { name: 'home-playing', state: withToday(inGame(withGames(placed()), middle)), hash: '#/', sizes: both },
+    { name: 'home-review', state: withToday(back), hash: '#/', sizes: both },
+    { name: 'home-done', state: done, hash: '#/' },
     { name: 'home-full', state: midway(), hash: '#/', full: true },
     { name: 'learn', state: midway(), hash: '#/learn', sizes: both },
     { name: 'learn-full', state: midway(), hash: '#/learn', full: true },

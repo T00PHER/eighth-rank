@@ -4,6 +4,7 @@ import type { Side } from '../content/types'
 import { Chess, tryMove, type Move } from './chess'
 import { dayOf } from './dates'
 import { tick } from './finish'
+import { moved, read, write } from './opponent/board'
 import type { Game, GameEnd, GameOver, PastGame, Progress, State } from './progress'
 import { seeded, type Rng } from './random'
 
@@ -59,6 +60,9 @@ export function tableOf(game: Pick<Game, 'moves' | 'side'>): Table {
   const end = how && { how, result: how !== 'checkmate' ? ('draw' as const) : mine ? ('loss' as const) : ('win' as const) }
   return { fen: chess.fen(), history: chess.history({ verbose: true }), mine: mine && !end, end }
 }
+
+/** The pieces after these moves, for a small picture. Replaying a list of games in chess.js would stall a phone. */
+export const piecesAfter = (moves: string[]) => write(moves.reduce(moved, read(new Chess().fen())))
 
 /** The level after a result. Early games move it a lot, later ones a little. A draw changes nothing. */
 export function levelAfter(level: number, played: number, result: GameOver['result']): number {
